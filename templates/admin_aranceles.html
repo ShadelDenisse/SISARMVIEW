@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Aranceles - Admin{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <h2>Aranceles registrados</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Partida</th>
+                    <th>Descripción</th>
+                    <th>Tasa (%)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in aranceles %}
+                <tr>
+                    <td>{{ a.partida }}</td>
+                    <td>{{ a.descripcion }}</td>
+                    <td>{{ a.tasa }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_arancel_eliminar', arancel_id=a.id) }}">
+                            <button type="submit" onclick="return confirm('¿Eliminar arancel?');">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">No hay aranceles registrados.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Nuevo arancel</h2>
+        <form method="POST" action="{{ url_for('admin_arancel_nuevo') }}">
+            <label>Partida arancelaria</label>
+            <input type="text" name="partida" required>
+
+            <label>Descripción</label>
+            <textarea name="descripcion" required></textarea>
+
+            <label>Tasa (%)</label>
+            <input type="number" step="0.01" name="tasa" required>
+
+            <button type="submit">Guardar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

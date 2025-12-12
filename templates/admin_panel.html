@@ -1,0 +1,696 @@
+{% extends "base.html" %}
+{% block title %}Panel de Administración{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <!-- LATERAL IZQUIERDO -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                alt="Logo SisArm"
+                class="sidebar-logo-img">
+        </div>
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('admin_dashboard') }}"
+                class="sidebar-link {% if active_tab == 'aranceles' %}active{% endif %}">
+                Gestionar aranceles
+            </a>
+
+            <a href="{{ url_for('admin_usuarios') }}"
+                class="sidebar-link {% if active_tab == 'usuarios' %}active{% endif %}">
+                Gestionar usuarios
+            </a>
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="admin-main">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="admin-header">
+            <h1>
+                Hola, {{ session.get('username', 'Admin') }}
+                <span>(Administrador)</span>
+            </h1>
+        </header>
+
+        <!-- BLOQUE DE BÚSQUEDA -->
+        <section class="card admin-card">
+            <h2 class="admin-section-title">Gestión de aranceles</h2>
+            <p class="admin-section-subtitle">
+                Busca un arancel por partida o descripción para editarlo, eliminarlo o agregar uno nuevo.
+            </p>
+
+            <form method="POST" class="admin-search-form">
+                <div class="admin-search-input-wrapper">
+                    <input type="text"
+                            name="criterio"
+                            placeholder="Ej: 0101, vehículos, cosméticos..."
+                            value="{{ criterio or '' }}">
+                </div>
+                <button type="submit" class="btn-gradient">
+                    Buscar
+                </button>
+            </form>
+        </section>
+
+        <!-- BOTONES CRUD -->
+        <section class="admin-actions">
+            <button type="button"
+                    id="btn-abrir-modal-arancel"
+                    class="btn-gradient admin-action-btn">
+                Agregar
+            </button>
+            
+        </section>
+
+
+
+        {% if resultados %}
+        <section class="card admin-card">
+            <h2 class="admin-section-title">Resultados de la búsqueda</h2>
+            <p class="admin-section-subtitle">
+                Coincidencias encontradas para: <strong>{{ criterio }}</strong>
+            </p>
+
+            <div class="desp-search-results">
+                <table class="tabla-resultados">
+                    <thead>
+                        <tr>
+                            <th>Código subpartida</th>
+                            <th>Descripción</th>
+                            <th>GA %</th>
+                            <th>IEHD %</th>
+                            <th>Unidad</th>
+                            <th>Control frontera</th>
+                            <th>Tipo doc.</th>
+                            <th>Entidad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resultados %}
+                        <tr>
+                            <td>{{ r.codigo_subpartida }}</td>
+                            <td>{{ r.descripcion_subpartida }}</td>
+                            <td>{{ r.ga_porcentaje if r.ga_porcentaje is not none else '—' }}</td>
+                            <td>{{ r.porcentaje_iehd if r.porcentaje_iehd is not none else '—' }}</td>
+                            <td>{{ r.unidad_medida or '—' }}</td>
+                            <td>{{ r.medida_en_frontera or '—' }}</td>
+                            <td>{{ r.tipo_documento or '—' }}</td>
+                            <td>{{ r.tipo_entidad_emite or '—' }}</td>
+                            <td>
+                                <button 
+                                    class="btn-detalles"
+                                    onclick="verDetallesArancel('{{ r.codigo_subpartida }}')">
+                                    Ver detalles
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% elif criterio %}
+        <section class="card admin-card">
+            <h2 class="admin-section-title">Resultados de la búsqueda</h2>
+            <p class="admin-section-subtitle">
+                No se encontraron resultados para:
+                <strong>{{ criterio }}</strong>
+            </p>
+        </section>
+        {% endif %}
+
+
+        <!-- ÚLTIMOS MOVIMIENTOS -->
+        <section class="card admin-card admin-movements">
+            <h2 class="admin-section-title">Últimos movimientos</h2>
+            <p class="admin-section-subtitle">
+                Aquí se mostrarán las últimas altas, modificaciones o bajas realizadas en los aranceles.
+            </p>
+
+            <div class="admin-movements-box">
+                {% if movimientos %}
+                    <ul>
+                    {% for m in movimientos %}
+                        <li>
+                            <strong>{{ m.fecha }}</strong> — {{ m.accion }}:
+                            {{ m.detalle }}
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="admin-empty">
+                        Aún no hay movimientos registrados.
+                    </p>
+                {% endif %}
+            </div>
+        </section>
+
+<!-- MODAL: NUEVO ARANCEL -->
+<div id="modal-arancel-overlay" class="detalle-overlay oculto">
+    <div class="detalle-modal" style="max-width: 700px; position: relative;">
+
+        <!-- Botón cerrar (X) -->
+        <button type="button"
+                id="modal-arancel-close"
+                class="detalle-close-round">
+            ✕
+        </button>
+
+        <h2>Nuevo arancel</h2>
+
+        <form method="POST"
+              action="{{ url_for('admin_arancel_nuevo') }}"
+              class="form-vertical">
+
+            <!-- Partida -->
+            <label class="form-label" for="arancel-partida">Partida</label>
+            <input type="text"
+                   id="arancel-partida"
+                   name="partida"
+                   class="form-input"
+                   placeholder="Ej: 0101.21.00.00"
+                   required>
+
+            <!-- Descripción -->
+            <label class="form-label" for="arancel-descripcion">Descripción</label>
+            <textarea id="arancel-descripcion"
+                      name="descripcion"
+                      class="form-input"
+                      rows="3"
+                      placeholder="Descripción del arancel..."
+                      required></textarea>
+
+            <!-- Tasa -->
+            <label class="form-label" for="arancel-tasa">Tasa (GA %)</label>
+            <input type="number"
+                   step="0.01"
+                   id="arancel-tasa"
+                   name="tasa"
+                   class="form-input"
+                   placeholder="Ej: 5.00"
+                   required>
+
+            <div style="margin-top: 18px; text-align: right;">
+                <button type="submit"
+                        class="btn-gradient">
+                    Guardar arancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- MODAL: DETALLE / EDITAR / ELIMINAR ARANCEL -->
+<div id="modalDetalles" class="detalle-overlay oculto" style="display:none; align-items:center; justify-content:center;">
+  <div class="detalle-modal" style="max-width:900px; width:90%; background:#fff; border-radius:14px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,0.45); position:relative;">
+    <!-- Cerrar -->
+    <button id="modalDetallesClose" class="detalle-close-round" style="position:absolute; right:22px; top:18px; border:none; background:#0b3b57; color:#fff; width:44px; height:44px; border-radius:50%; font-size:20px;">✕</button>
+
+    <!-- Favorito icon (ejemplo) -->
+    <button id="btn-fav-modal" title="Agregar a favoritos" style="position:absolute; right:90px; top:18px; background:transparent; border:none; font-size:26px;">⭐</button>
+
+    <h2 style="margin-bottom:18px;">Detalle del arancel</h2>
+
+    <!-- DISPLAY (lectura) -->
+    <div id="detalle-view">
+      <p><strong>Código subpartida:</strong> <span id="modal_codigo">—</span></p>
+      <p><strong>Descripción:</strong> <span id="modal_descripcion">—</span></p>
+      <p><strong>GA %:</strong> <span id="modal_ga">—</span></p>
+      <p><strong>IEHD %:</strong> <span id="modal_iehd">—</span></p>
+      <p><strong>Unidad:</strong> <span id="modal_unidad">—</span></p>
+      <p><strong>Control frontera:</strong> <span id="modal_control_frontera">—</span></p>
+      <p><strong>Tipo documento:</strong> <span id="modal_tipo_documento">—</span></p>
+      <p><strong>Entidad:</strong> <span id="modal_entidad">—</span></p>
+      <p><strong>Disposición legal:</strong> <span id="modal_disp_legal">—</span></p>
+      <p><strong>Documento:</strong> <span id="modal_documento">—</span></p>
+      <p><strong>Observaciones:</strong> <span id="modal_observaciones">—</span></p>
+
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button id="btn-edit-mode" class="btn-gradient" type="button">Editar</button>
+        <button id="btn-delete-arancel" class="btn-danger" type="button">Eliminar</button>
+      </div>
+    </div>
+
+    <!-- FORMULARIO DE EDICIÓN (oculto hasta que se presione Editar) -->
+    <form id="form-editar-arancel" style="display:none; margin-top:10px;">
+      <input type="hidden" name="codigo_subpartida" id="form_codigo">
+      <label>Descripción</label>
+      <textarea id="form_descripcion" name="descripcion" rows="3" style="width:100%;"></textarea>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <div style="flex:1;">
+          <label>GA %</label>
+          <input id="form_ga" name="ga_porcentaje" type="number" step="0.01" style="width:100%;">
+        </div>
+        <div style="flex:1;">
+          <label>IEHD %</label>
+          <input id="form_iehd" name="porcentaje_iehd" type="text" style="width:100%;">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <div style="flex:1;">
+          <label>Unidad</label>
+          <input id="form_unidad" name="unidad_medida" type="text" style="width:100%;">
+        </div>
+        <div style="flex:1;">
+          <label>Control frontera</label>
+          <input id="form_control" name="medida_en_frontera" type="text" style="width:100%;">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <div style="flex:1;">
+          <label>Tipo doc.</label>
+          <input id="form_tipo_doc" name="tipo_documento" type="text" style="width:100%;">
+        </div>
+        <div style="flex:1;">
+          <label>Entidad</label>
+          <input id="form_entidad" name="tipo_entidad_emite" type="text" style="width:100%;">
+        </div>
+      </div>
+
+      <label style="margin-top:8px;">Disposición legal</label>
+      <input id="form_disp_legal" name="disp_legal" type="text" style="width:100%;">
+
+      <label style="margin-top:8px;">Documento</label>
+      <input id="form_documento" name="documento" type="text" style="width:100%;">
+
+      <label style="margin-top:8px;">Observaciones</label>
+      <textarea id="form_observaciones" name="observaciones" rows="3" style="width:100%;"></textarea>
+
+      <div style="display:flex; gap:12px; margin-top:12px; justify-content:flex-end;">
+        <button type="button" id="btn-cancel-edit" class="btn-light">Cancelar</button>
+        <button type="submit" class="btn-gradient">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btnAbrir   = document.getElementById("btn-abrir-modal-arancel");
+    const overlay    = document.getElementById("modal-arancel-overlay");
+    const btnCerrar  = document.getElementById("modal-arancel-close");
+
+    if (!btnAbrir || !overlay) return;
+
+    // Abrir modal al hacer clic en "Agregar"
+    btnAbrir.addEventListener("click", function () {
+        overlay.classList.remove("oculto");
+    });
+
+    // Cerrar con la X
+    if (btnCerrar) {
+        btnCerrar.addEventListener("click", function () {
+            overlay.classList.add("oculto");
+        });
+    }
+
+    // Cerrar haciendo clic fuera de la caja blanca
+    overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) {
+            overlay.classList.add("oculto");
+        }
+    });
+});
+</script>
+
+<script>
+function verDetallesArancel(codigo) {
+
+    fetch("/api/arancel/" + codigo)
+        .then(r => r.json())
+        .then(data => {
+
+            if (!data.ok) {
+                alert("No se pudo cargar el arancel");
+                return;
+            }
+
+            document.getElementById("modal_codigo").innerText = data.arancel.codigo_subpartida;
+            document.getElementById("modal_descripcion").innerText = data.arancel.descripcion_subpartida;
+            document.getElementById("modal_ga").innerText = data.arancel.ga_porcentaje;
+            document.getElementById("modal_iehd").innerText = data.arancel.porcentaje_iehd;
+            document.getElementById("modal_unidad").innerText = data.arancel.unidad_medida;
+            document.getElementById("modal_entidad").innerText = data.arancel.tipo_entidad_emite;
+            document.getElementById("modal_documento").innerText = data.arancel.documento;
+
+            document.getElementById("modalDetalles").style.display = "flex";
+        });
+}
+</script>
+<script>
+/* ---------- helper para convertir valores no serializables  ---------- */
+function _cleanValue(v) {
+  if (v === null || v === undefined) return '—';
+  // si viene Date o Decimal, convertir a string
+  if (typeof v === 'object' && v.toString) return v.toString();
+  return v;
+}
+
+/* ---------- abrir / cerrar modal ---------- */
+function openModalDetalles() {
+  const modal = document.getElementById('modalDetalles');
+  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
+}
+function closeModalDetalles() {
+  const modal = document.getElementById('modalDetalles');
+  modal.style.display = 'none';
+  modal.classList.add('oculto');
+}
+
+/* ---------- función que llama la API y llena el modal ---------- */
+function verDetallesArancel(codigo) {
+  fetch("/api/arancel/" + encodeURIComponent(codigo))
+    .then(r => r.json())
+    .then(res => {
+      if (!res.ok) {
+        alert(res.mensaje || 'No se pudo cargar el arancel.');
+        return;
+      }
+      const d = res.arancel;
+
+      // Rellenar VIEW (lectura)
+      document.getElementById('modal_codigo').innerText = _cleanValue(d.codigo_subpartida);
+      document.getElementById('modal_descripcion').innerText = _cleanValue(d.descripcion_subpartida);
+      document.getElementById('modal_ga').innerText = _cleanValue(d.ga_porcentaje);
+      document.getElementById('modal_iehd').innerText = _cleanValue(d.porcentaje_iehd);
+      document.getElementById('modal_unidad').innerText = _cleanValue(d.unidad_medida);
+      document.getElementById('modal_control_frontera').innerText = _cleanValue(d.medida_en_frontera);
+      document.getElementById('modal_tipo_documento').innerText = _cleanValue(d.tipo_documento);
+      document.getElementById('modal_entidad').innerText = _cleanValue(d.tipo_entidad_emite);
+      document.getElementById('modal_disp_legal').innerText = _cleanValue(d.disp_legal);
+      document.getElementById('modal_documento').innerText = _cleanValue(d.documento);
+      document.getElementById('modal_observaciones').innerText = _cleanValue(d.observaciones);
+
+      // Preparar FORM (editar): rellenar inputs ocultos
+      document.getElementById('form_codigo').value = d.codigo_subpartida || '';
+      document.getElementById('form_descripcion').value = d.descripcion_subpartida || '';
+      document.getElementById('form_ga').value = (d.ga_porcentaje !== null) ? d.ga_porcentaje : '';
+      document.getElementById('form_iehd').value = (d.porcentaje_iehd!==null) ? d.porcentaje_iehd : '';
+      document.getElementById('form_unidad').value = d.unidad_medida || '';
+      document.getElementById('form_control').value = d.medida_en_frontera || '';
+      document.getElementById('form_tipo_doc').value = d.tipo_documento || '';
+      document.getElementById('form_entidad').value = d.tipo_entidad_emite || '';
+      document.getElementById('form_disp_legal').value = d.disp_legal || '';
+      document.getElementById('form_documento').value = d.documento || '';
+      document.getElementById('form_observaciones').value = d.observaciones || '';
+
+      // Abrir modal
+      openModalDetalles();
+    })
+    .catch(err => {
+      console.error("Error cargando arancel:", err);
+      alert("Error al cargar arancel.");
+    });
+}
+
+/* ---------- listeners del modal (abrir/ cerrar / editar / eliminar) ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  const closeBtn = document.getElementById('modalDetallesClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeModalDetalles);
+
+  // cerrar clic fuera
+  const overlay = document.getElementById('modalDetalles');
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeModalDetalles();
+    });
+  }
+
+  // Editar -> mostrar form
+  const btnEdit = document.getElementById('btn-edit-mode');
+  const vista = document.getElementById('detalle-view');
+  const formEditar = document.getElementById('form-editar-arancel');
+  const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+  if (btnEdit) {
+    btnEdit.addEventListener('click', function () {
+      vista.style.display = 'none';
+      formEditar.style.display = 'block';
+    });
+  }
+  if (btnCancelEdit) {
+    btnCancelEdit.addEventListener('click', function () {
+      formEditar.style.display = 'none';
+      vista.style.display = 'block';
+    });
+  }
+
+  // Submit editar -> POST al servidor (form)
+  if (formEditar) {
+    formEditar.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const formData = new FormData(formEditar);
+      fetch("/admin/arancel/editar", {
+        method: "POST",
+        body: formData
+      }).then(r => r.json())
+        .then(resp => {
+          if (!resp.ok) {
+            alert(resp.mensaje || "Error al actualizar.");
+            return;
+          }
+          alert("Arancel actualizado ✅");
+          // recargar la página para actualizar tabla (o actualizar filas por JS)
+          location.reload();
+        }).catch(err => {
+          console.error(err);
+          alert("Error al guardar cambios");
+        });
+    });
+  }
+
+  // Eliminar
+  const btnDelete = document.getElementById('btn-delete-arancel');
+  if (btnDelete) {
+    btnDelete.addEventListener('click', function () {
+      const codigo = document.getElementById('modal_codigo').innerText;
+      if (!codigo) return;
+      if (!confirm(`¿Eliminar arancel ${codigo}? Esta acción es irreversible.`)) return;
+
+      fetch("/admin/arancel/eliminar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo_subpartida: codigo })
+      }).then(r => r.json())
+        .then(resp => {
+          if (!resp.ok) {
+            alert(resp.mensaje || "Error al eliminar.");
+            return;
+          }
+          alert("Arancel eliminado ✅");
+          closeModalDetalles();
+          location.reload();
+        }).catch(err => {
+          console.error(err);
+          alert("Error al eliminar.");
+        });
+    });
+  }
+
+  // botón favorito del modal (ejemplo: enviar a /despachante/favoritos/agregar)
+  const btnFav = document.getElementById('btn-fav-modal');
+  if (btnFav) {
+    btnFav.addEventListener('click', function () {
+      const codigo = document.getElementById('modal_codigo').innerText;
+      const descripcion = document.getElementById('modal_descripcion').innerText;
+      fetch("/despachante/favoritos/agregar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo_subpartida: codigo, descripcion_subpartida: descripcion })
+      })
+        .then(r => r.json())
+        .then(j => alert(j.mensaje || 'OK'))
+        .catch(e => console.error(e));
+    });
+  }
+
+});
+</script>
+<script>
+/* ---------- helper para convertir valores no serializables  ---------- */
+function _cleanValue(v) {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'object' && v.toString) return v.toString();
+  return v;
+}
+
+/* ---------- abrir / cerrar modal ---------- */
+function openModalDetalles() {
+  const modal = document.getElementById('modalDetalles');
+  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
+}
+function closeModalDetalles() {
+  const modal = document.getElementById('modalDetalles');
+  modal.style.display = 'none';
+  modal.classList.add('oculto');
+}
+
+/* ---------- función que llama la API y llena el modal ---------- */
+function verDetallesArancel(codigo) {
+  fetch("/api/arancel/" + encodeURIComponent(codigo))
+    .then(r => r.json())
+    .then(res => {
+      if (!res.ok) {
+        alert(res.mensaje || 'No se pudo cargar el arancel.');
+        return;
+      }
+      const d = res.arancel;
+
+      // Rellenar VIEW (lectura)
+      document.getElementById('modal_codigo').innerText = _cleanValue(d.codigo_subpartida);
+      document.getElementById('modal_descripcion').innerText = _cleanValue(d.descripcion_subpartida);
+      document.getElementById('modal_ga').innerText = _cleanValue(d.ga_porcentaje);
+      document.getElementById('modal_iehd').innerText = _cleanValue(d.porcentaje_iehd);
+      document.getElementById('modal_unidad').innerText = _cleanValue(d.unidad_medida);
+      document.getElementById('modal_control_frontera').innerText = _cleanValue(d.medida_en_frontera);
+      document.getElementById('modal_tipo_documento').innerText = _cleanValue(d.tipo_documento);
+      document.getElementById('modal_entidad').innerText = _cleanValue(d.tipo_entidad_emite);
+      document.getElementById('modal_disp_legal').innerText = _cleanValue(d.disp_legal);
+      document.getElementById('modal_documento').innerText = _cleanValue(d.documento);
+      document.getElementById('modal_observaciones').innerText = _cleanValue(d.observaciones);
+
+      // Preparar FORM (editar): rellenar inputs ocultos
+      document.getElementById('form_codigo').value = d.codigo_subpartida || '';
+      document.getElementById('form_descripcion').value = d.descripcion_subpartida || '';
+      document.getElementById('form_ga').value = (d.ga_porcentaje !== null) ? d.ga_porcentaje : '';
+      document.getElementById('form_iehd').value = (d.porcentaje_iehd!==null) ? d.porcentaje_iehd : '';
+      document.getElementById('form_unidad').value = d.unidad_medida || '';
+      document.getElementById('form_control').value = d.medida_en_frontera || '';
+      document.getElementById('form_tipo_doc').value = d.tipo_documento || '';
+      document.getElementById('form_entidad').value = d.tipo_entidad_emite || '';
+      document.getElementById('form_disp_legal').value = d.disp_legal || '';
+      document.getElementById('form_documento').value = d.documento || '';
+      document.getElementById('form_observaciones').value = d.observaciones || '';
+
+      // Abrir modal
+      openModalDetalles();
+    })
+    .catch(err => {
+      console.error("Error cargando arancel:", err);
+      alert("Error al cargar arancel.");
+    });
+}
+
+/* ---------- listeners del modal (abrir/ cerrar / editar / eliminar) ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  const closeBtn = document.getElementById('modalDetallesClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeModalDetalles);
+
+  // cerrar clic fuera
+  const overlay = document.getElementById('modalDetalles');
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeModalDetalles();
+    });
+  }
+
+  // Editar -> mostrar form
+  const btnEdit = document.getElementById('btn-edit-mode');
+  const vista = document.getElementById('detalle-view');
+  const formEditar = document.getElementById('form-editar-arancel');
+  const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+  if (btnEdit) {
+    btnEdit.addEventListener('click', function () {
+      vista.style.display = 'none';
+      formEditar.style.display = 'block';
+    });
+  }
+  if (btnCancelEdit) {
+    btnCancelEdit.addEventListener('click', function () {
+      formEditar.style.display = 'none';
+      vista.style.display = 'block';
+    });
+  }
+
+  // Submit editar -> POST al servidor (form)
+  if (formEditar) {
+    formEditar.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const formData = new FormData(formEditar);
+      fetch("/admin/arancel/editar", {
+        method: "POST",
+        body: formData
+      }).then(r => r.json())
+        .then(resp => {
+          if (!resp.ok) {
+            alert(resp.mensaje || "Error al actualizar.");
+            return;
+          }
+          alert("Arancel actualizado ✅");
+          // recargar la página para actualizar tabla (o actualizar filas por JS)
+          location.reload();
+        }).catch(err => {
+          console.error(err);
+          alert("Error al guardar cambios");
+        });
+    });
+  }
+
+  // Eliminar
+  const btnDelete = document.getElementById('btn-delete-arancel');
+  if (btnDelete) {
+    btnDelete.addEventListener('click', function () {
+      const codigo = document.getElementById('modal_codigo').innerText;
+      if (!codigo) return;
+      if (!confirm(`¿Eliminar arancel ${codigo}? Esta acción es irreversible.`)) return;
+
+      fetch("/admin/arancel/eliminar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo_subpartida: codigo })
+      }).then(r => r.json())
+        .then(resp => {
+          if (!resp.ok) {
+            alert(resp.mensaje || "Error al eliminar.");
+            return;
+          }
+          alert("Arancel eliminado ✅");
+          closeModalDetalles();
+          location.reload();
+        }).catch(err => {
+          console.error(err);
+          alert("Error al eliminar.");
+        });
+    });
+  }
+
+  // botón favorito del modal (ejemplo: enviar a /despachante/favoritos/agregar)
+  const btnFav = document.getElementById('btn-fav-modal');
+  if (btnFav) {
+    btnFav.addEventListener('click', function () {
+      const codigo = document.getElementById('modal_codigo').innerText;
+      const descripcion = document.getElementById('modal_descripcion').innerText;
+      fetch("/despachante/favoritos/agregar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo_subpartida: codigo, descripcion_subpartida: descripcion })
+      })
+        .then(r => r.json())
+        .then(j => alert(j.mensaje || 'OK'))
+        .catch(e => console.error(e));
+    });
+  }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% block title %}Gestionar usuarios{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <!-- LATERAL IZQUIERDO -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                 alt="Logo SisArm"
+                 class="sidebar-logo-img">
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="sidebar-link">
+               Gestionar aranceles
+            </a>
+            <a href="{{ url_for('admin_usuarios') }}"
+               class="sidebar-link active">
+               Gestionar usuarios
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="admin-main">
+
+        <!-- Bloque de bienvenida + gestión -->
+        <section class="card admin-card">
+            <h1 class="admin-section-title">
+                Bienvenido, {{ session.get('username', 'admin') }}
+                <span>(Administrador)</span>
+            </h1>
+            <h2 class="admin-section-title" style="margin-top: 12px;">
+                Gestión de usuarios
+            </h2>
+            <p class="admin-section-subtitle">
+                Crea, edita, elimina y administra las cuentas de acceso al sistema SISARM.
+            </p>
+        </section>
+
+        <!-- Buscador y botón agregar -->
+        <div style="margin-bottom: 20px;">
+            <button type="button"
+                    id="btn-abrir-modal-usuario"
+                    class="btn-gradient admin-action-btn">
+                + Nuevo usuario
+            </button>
+        </div>
+
+
+        <!-- Tarjeta lateral de estadísticas y tabla de usuarios -->
+        <section class="card admin-card">
+
+           <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:nowrap; width:100%;">
+
+                <!-- Pequeña tarjeta de estadísticas -->
+                <div style="min-width:220px; max-width:280px;">
+                    <div class="card"
+                         style="background:#0b2f52; color:#f7f9ff; border-radius:18px; padding:14px 18px;">
+                        <h3 style="margin:0 0 10px; font-size:1rem;">Resumen de usuarios</h3>
+                        <p style="margin:4px 0;">👥 Total usuarios: <strong>{{ total_usuarios }}</strong></p>
+                        <p style="margin:4px 0;">🟢 Activos: <strong>{{ usuarios_activos }}</strong></p>
+                        <p style="margin:4px 0;">🔴 Inactivos: <strong>{{ usuarios_inactivos }}</strong></p>
+                    </div>
+                </div>
+
+                <!-- Tabla de usuarios -->
+                <div style="flex:1; min-width:600px;">
+                    <table class="desp-table user-table">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th style="width:160px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in usuarios %}
+                            <tr>
+                                <td>{{ u.username }}</td>
+                                <td>
+                                    {% if u.role == 'admin' %}
+                                        Administrador
+                                    {% elif u.role == 'despachante' %}
+                                        Despachante
+                                    {% else %}
+                                        {{ u.role }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="#"
+                                        class="link-detalle-usuario"
+                                        data-id="{{ u.id }}"
+                                        data-username="{{ u.username }}"
+                                        data-role="{{ u.role }}"
+                                        data-licencia="{{ u.licencia }}"
+                                        data-estado="{{ u.estado }}">
+                                        Ver detalles
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3">No hay usuarios registrados todavía.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+                <!-- MODAL: DETALLE DE USUARIO -->
+        <div id="usuario-overlay" class="detalle-overlay oculto">
+            <div class="detalle-modal">
+
+                <!-- Botón cerrar redondo -->
+                <button id="usuario-close-round"
+                        class="detalle-close-round"
+                        type="button">✕</button>
+
+                <h3>Detalle del usuario</h3>
+
+                <div class="detalle-grid">
+                    <p><strong>Nombre de usuario:</strong> <span id="info-username"></span></p>
+                    <p><strong>Rol:</strong> <span id="info-rol"></span></p>
+                    <p><strong>Licencia:</strong> <span id="info-licencia"></span></p>
+                    <p><strong>Estado:</strong> <span id="info-estado"></span></p>
+                </div>
+                <!-- Botones de acciones -->
+                <div class="detalle-actions">
+                    <a id="btn-editar-usuario" class="btn-small btn-gradient">Editar</a>
+
+                    <form id="form-eliminar-usuario" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-small btn-danger"
+                                onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                            Eliminar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const overlay      = document.getElementById("usuario-overlay");
+    if (!overlay) return;
+
+    const closeBtn     = document.getElementById("usuario-close-round");
+    const spanUsername = document.getElementById("info-username");
+    const spanRol      = document.getElementById("info-rol");
+    const spanLicencia = document.getElementById("info-licencia");
+    const spanEstado   = document.getElementById("info-estado");
+
+    const btnEditar    = document.getElementById("btn-editar-usuario");
+    const formEliminar = document.getElementById("form-eliminar-usuario");
+
+    // 🔹 Referencias al modal grande (crear/editar usuario)
+    const modalOverlay = document.getElementById("modal-usuario-overlay");
+    const modalClose   = document.getElementById("modal-usuario-close");
+    const formUsuario  = document.getElementById("form-usuario");
+
+    const inputUsername  = document.getElementById("modal-username");
+    const inputPass1     = document.getElementById("modal-password1");
+    const inputPass2     = document.getElementById("modal-password2");
+    const selectRole     = document.getElementById("modal-role");
+    const selectLicencia = document.getElementById("modal-licencia");
+    const selectEstado   = document.getElementById("modal-estado");
+    const tituloModal    = document.getElementById("modal-usuario-titulo");
+    const btnSubmit      = document.getElementById("btn-usuario-submit");
+
+    const btnNuevoUsuario = document.getElementById("btn-abrir-modal-usuario");
+
+    let usuarioActualId = null;
+
+    function formatearRol(raw) {
+        if (raw === "admin")       return "Administrador";
+        if (raw === "despachante") return "Despachante";
+        return raw || "";
+    }
+
+    function capitalizar(texto) {
+        if (!texto) return "";
+        return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+    // ==============
+    // VER DETALLES
+    // ==============
+    document.querySelectorAll(".link-detalle-usuario").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            const id       = this.dataset.id;
+            const username = this.dataset.username || "";
+            const roleRaw  = this.dataset.role || "";
+            const licencia = this.dataset.licencia || "1 año";
+            const estado   = this.dataset.estado   || "activo";
+
+            usuarioActualId = id;
+
+            spanUsername.textContent = username;
+            spanRol.textContent      = formatearRol(roleRaw);
+            spanLicencia.textContent = licencia;
+            spanEstado.textContent   = capitalizar(estado);
+
+            // Ruta del form de eliminar
+            if (formEliminar) {
+                formEliminar.action = `/admin/usuarios/eliminar/${id}`;
+            }
+
+            overlay.classList.remove("oculto");
+        });
+    });
+
+    // ==============
+    // BOTÓN EDITAR DESDE DETALLE → abre modal grande
+    // ==============
+    if (btnEditar) {
+        btnEditar.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (!usuarioActualId) return;
+
+            // Cerramos el modal de detalle
+            overlay.classList.add("oculto");
+
+            // Configuramos el modal como "Editar"
+            tituloModal.textContent = "Editar usuario";
+            btnSubmit.textContent   = "Guardar cambios";
+
+            // Acción del formulario → editar este usuario
+            formUsuario.action = `/admin/usuarios/editar/${usuarioActualId}`;
+
+            // Rellenar campos con lo que ya se ve en el detalle
+            inputUsername.value  = spanUsername.textContent.trim();
+            inputPass1.value     = "";
+            inputPass2.value     = "";
+            // Invertimos formateo del rol para el select
+            const rolTexto = spanRol.textContent.trim().toLowerCase();
+            selectRole.value = (rolTexto.startsWith("admin")) ? "admin" : "despachante";
+
+            selectLicencia.value = spanLicencia.textContent.trim() || "1 año";
+            selectEstado.value   = spanEstado.textContent.trim().toLowerCase() === "inactivo"
+                                   ? "inactivo" : "activo";
+
+            modalOverlay.classList.remove("oculto");
+        });
+    }
+
+    // ==============
+    // NUEVO USUARIO → mismo modal en modo crear
+    // ==============
+    if (btnNuevoUsuario) {
+        btnNuevoUsuario.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            usuarioActualId = null;
+
+            tituloModal.textContent = "Nuevo usuario";
+            btnSubmit.textContent   = "Guardar usuario";
+
+            formUsuario.action = "{{ url_for('admin_usuario_nuevo') }}";
+
+            inputUsername.value  = "";
+            inputPass1.value     = "";
+            inputPass2.value     = "";
+            selectRole.value     = "despachante";
+            selectLicencia.value = "1 año";
+            selectEstado.value   = "activo";
+
+            modalOverlay.classList.remove("oculto");
+        });
+    }
+
+    // ==============
+    // Cerrar modales
+    // ==============
+    if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+            overlay.classList.add("oculto");
+        });
+    }
+
+    overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) {
+            overlay.classList.add("oculto");
+        }
+    });
+
+    if (modalClose) {
+        modalClose.addEventListener("click", function () {
+            modalOverlay.classList.add("oculto");
+        });
+    }
+
+    modalOverlay.addEventListener("click", function (e) {
+        if (e.target === modalOverlay) {
+            modalOverlay.classList.add("oculto");
+        }
+    });
+});
+</script>
+
+
+    </main>
+</div>
+
+<!-- MODAL CREAR / EDITAR USUARIO -->
+<div id="modal-usuario-overlay" class="detalle-overlay oculto">
+    <div class="detalle-modal" style="max-width: 700px; position: relative;">
+
+        <!-- Botón cerrar (X) -->
+        <button type="button"
+                id="modal-usuario-close"
+                class="detalle-close-round">
+            ✕
+        </button>
+
+        <h2 id="modal-usuario-titulo">Nuevo usuario</h2>
+
+        <form id="form-usuario"
+              method="POST"
+              action="{{ url_for('admin_usuario_nuevo') }}"
+              class="form-vertical">
+
+            <!-- Nombre -->
+            <label class="form-label" for="modal-username">Nombre de usuario</label>
+            <input type="text"
+                   id="modal-username"
+                   name="username"
+                   class="form-input"
+                   required>
+
+            <!-- Passwords (sirven para crear o cambiar contraseña) -->
+            <label class="form-label" for="modal-password1">Contraseña inicial</label>
+            <input type="password"
+                   id="modal-password1"
+                   name="password1"
+                   class="form-input">
+
+            <label class="form-label" for="modal-password2">Confirmación de contraseña</label>
+            <input type="password"
+                   id="modal-password2"
+                   name="password2"
+                   class="form-input">
+
+            <!-- Rol -->
+            <label class="form-label" for="modal-role">Rol</label>
+            <select id="modal-role" name="role" class="form-input">
+                <option value="despachante">Despachante</option>
+                <option value="admin">Administrador</option>
+            </select>
+
+            <!-- Licencia -->
+            <label class="form-label" for="modal-licencia">Licencia</label>
+            <select id="modal-licencia" name="licencia" class="form-input">
+                <option value="1 año">1 año</option>
+                <option value="2 años">2 años</option>
+            </select>
+
+            <!-- Estado -->
+            <label class="form-label" for="modal-estado">Estado</label>
+            <select id="modal-estado" name="estado" class="form-input">
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+            </select>
+
+            <div style="margin-top: 18px; text-align: right;">
+                <button type="submit"
+                        id="btn-usuario-submit"
+                        class="btn-gradient">
+                    Guardar usuario
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+{% endblock %}

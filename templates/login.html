@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <!-- Imagen PNG arriba -->
+        <div class="login-avatar">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                alt="LOGO SISARM"
+                class="avatar-image">
+        </div>
+
+        <h2 class="login-title">Bienvenido</h2>
+
+        <form method="POST" class="login-form">
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Usuario" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Contraseña" required>
+            </div>
+
+            <div class="login-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember">
+                    <span>Recordarme</span>
+                </label>
+               
+            </div>
+
+            <button type="submit" class="btn-login">Iniciar Sesion</button>
+        </form>
+
+        <div class="login-demo-users">
+            <p><strong>Usuarios de prueba:</strong></p>
+            <p>Admin: admin / admin123</p>
+            <p>Despachante: despachante / desp123</p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

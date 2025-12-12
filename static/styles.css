@@ -1,0 +1,1852 @@
+/* ============================= */
+/* ESTILOS GENERALES DEL SISTEMA */
+/* ============================= */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+
+    /* Fondo con la misma imagen del login */
+    background-image: url("/static/img/fondo_login.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #0f2c4c;   /* color de respaldo por si no carga la imagen */
+}
+
+
+
+
+header {
+    background: linear-gradient(90deg, #ff5f6d, #636bff);
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+header nav a {
+    color: #fdfdfd;
+    margin-left: 15px;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+
+header h1 {
+    margin: 0;
+}
+
+header nav a {
+    color: #f1faee;
+    margin-left: 15px;
+    text-decoration: none;
+}
+
+main {
+    padding: 20px;
+}
+
+.card {
+    background: #173b65;                      /* azul un poco más claro */
+    color: #ffffff;                           /* texto blanco */
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+}
+
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 15px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #457b9d;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d3557;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 6px 8px;
+}
+
+th {
+    background: #eee;
+}
+
+.flash-container {
+    margin: 10px 20px;
+}
+
+.flash {
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+}
+
+.flash.success {
+    background: #d4edda;
+}
+
+.flash.error {
+    background: #f8d7da;
+}
+
+/* ============================= */
+/* LOGIN PAGE - ESTILO CRISTAL   */
+/* ============================= */
+
+/* El body del login */
+.login-page {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* Fondo con la imagen del puerto */
+    background-image: url("/static/img/fondo_login.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+    color: #fff;
+}
+
+/* Capa para un blur suave (si la quieres más clara puedes quitarla) */
+.login-page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.25); /* oscurece un poco; pon 0 si la quieres clarita */
+    backdrop-filter: blur(2px);
+    z-index: 0;
+}
+
+/* Ocultar header en la pantalla de login */
+.login-page header {
+    display: none;
+}
+
+.login-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    z-index: 1; /* por encima del ::before */
+}
+
+/* Tarjeta central tipo cristal */
+.login-card {
+    width: 380px;
+    max-width: 90vw;
+    padding: 40px 30px 35px;
+    border-radius: 30px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1));
+    box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    text-align: center;
+    color: #111;
+}
+
+/* ============================= */
+/* LOGIN PAGE – CENTRADO CORRECTO */
+/* ============================= */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-image: url("/static/img/fondo_login.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+}
+
+/* Blur suave oscuro (puedes bajar a 0.15 si lo quieres más claro) */
+.login-page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(2px);
+    z-index: 0;
+}
+
+/* Contenedor que centra todo */
+.login-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Tarjeta */
+.login-card {
+    width: 420px;               /* un poco más ancho para verse elegante */
+    background: #ffffff;        /* ← FONDO BLANCO */
+    padding: 45px 35px;
+    border-radius: 28px;        /* esquinas suaves */
+    text-align: center;
+    color: #111;                /* texto negro elegante */
+
+    /* Sombra profesional */
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+
+    /* Quitar blur y efectos de vidrio */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+
+/* Imagen PNG */
+.login-avatar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.avatar-image {
+    width: 240px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    margin-bottom: 10px;
+}
+
+
+
+/* Inputs y formulario */
+.input-group {
+    margin: 8px auto;   /* más juntas */
+    width: 100%;
+    max-width: 420px;
+}
+
+.input-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    color: #555;
+}
+
+
+.login-form input {
+    width: 100%;
+    padding: 10px 10px 10px 30px;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.8);
+    background: transparent;
+    outline: none;
+    color: black;
+}
+
+/* Botón degradado */
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 25px;
+    margin-top: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ff5f6d, #636bff);
+    color: white;
+    cursor: pointer;
+}
+
+
+
+
+/* Título INICIAR SESIÓN */
+.login-title {
+    margin: 0 0 20px;
+    font-size: 1.6rem;   /* antes 1.8 o más */
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #111;         /* negro elegante */
+}
+
+
+/* Formulario de login */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    width: 100%;
+}
+
+/* Grupo de input con icono */
+.input-group {
+    position: relative;
+    text-align: left;
+}
+
+.input-icon {
+    display: none;
+}
+
+
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    width: 100%;
+    max-width: 420px;
+    padding: 14px 16px;           /* mismo padding a los lados */
+    border-radius: 10px;
+    border: 1px solid #cfcfcf;
+    background: #f3f3f3;
+    color: #111;
+    font-size: 1rem;
+    box-sizing: border-box;
+    margin: 0 auto;
+    display: block;
+}
+
+
+.login-form input::placeholder {
+    color: rgba(0, 0, 0, 0.6);
+}
+
+.login-form input:focus {
+    border-bottom-color: #ffffff;
+}
+
+/* Recordarme y link de olvidar contraseña */
+.login-options {
+    display: flex;
+    justify-content: space-between;   /* Recordarme a la izquierda, Olvidaste a la derecha */
+    align-items: center;
+    width: 100%;
+    max-width: 420px;                 /* mismo ancho que las cajas de texto */
+    margin: 8px auto 18px;            /* bien centrado y separado */
+    font-size: 0.9rem;
+    color: #222;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forgot-link {
+    color: #444;
+    font-style: italic;
+    text-decoration: none;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.remember-me input[type="checkbox"] {
+    accent-color: #ffffff;
+}
+
+.forgot-link {
+    color: rgba(0, 0, 0, 0.7);
+    text-decoration: none;
+    font-style: italic;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* Botón LOGIN con degradado */
+.btn-login {
+    width: 100%;
+    padding: 14px 0;
+    border: none;
+    border-radius: 30px;
+    background: #0f2c4c;     /* ← COLOR OSCURO */
+    color: #ffffff;          /* ← TEXTO BLANCO */
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+}
+.btn-login:hover {
+    transform: translateY(-1px);
+    background: #12365d;  /* tono más claro que #0f2c4c */
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+    color: #ffffff;
+}
+
+
+
+
+/* Texto inferior con usuarios de prueba */
+.login-demo-users {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    opacity: 0.9;
+    color: #111;
+}
+
+/* Colores negros elegantes en todo el formulario */
+.login-card,
+.login-card input,
+.login-card label,
+.login-card a,
+.login-demo-users {
+    color: #111 !important;
+}
+
+.input-icon {
+    color: #333;
+    opacity: 0.9;
+}
+
+/* ======== PANEL DESPACHANTE – ESTILO SISARM LOGIN ======== */
+
+.despachante-container {
+    max-width: 1100px;
+    margin: 20px auto 40px;
+}
+
+.desp-card {
+    background: #173b65;      /* azul combinando con las tarjetas del admin */
+    color: #ffffff;
+}
+
+.desp-title {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+}
+
+.desp-subtitle {
+    margin: 0 0 18px;
+    font-size: 0.95rem;
+    color: #e0e6f0;    /* gris muy claro para contraste */
+}
+
+/* Formulario de búsqueda */
+.desp-search-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.desp-search-form input[type="text"] {
+    flex: 1;
+    min-width: 260px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cfcfcf;
+    background: #f7f7f7;
+    font-size: 0.95rem;
+}
+
+/* Botón con el mismo degradado del login */
+.btn-gradient {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #ff5f6d, #636bff);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+}
+
+/* Tabla de resultados */
+.desp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.95rem;
+}
+
+.desp-table th,
+.desp-table td {
+    border: 1px solid #e5e5e5;
+    padding: 8px 10px;
+    color: #111 !important;   /* texto oscuro para que se vea en fondo blanco */
+}
+
+
+.desp-table th {
+    background: #f3f3f3;
+    text-align: left;
+}
+
+.desp-table tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+/* ===================================================== */
+/* PANEL DE ADMINISTRACIÓN – ESTILO SISARM (LOGIN MATCH) */
+/* ===================================================== */
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 50px); /* resto del header */
+}
+
+/* ---------- LATERAL IZQUIERDO ---------- */
+
+.admin-sidebar {
+    background: #ffffff;
+    color: #0f2c4c;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;      /* ya NO centramos todo */
+    align-items: center;
+
+    height: calc(100vh - 20px);
+    margin: 10px 0;
+
+    /* menos espacio arriba, el logo sube */
+    padding: 10px 18px 20px;
+    border-radius: 30px;
+
+    box-sizing: border-box;
+}
+
+
+.admin-sidebar-logo {
+    text-align: center;
+    margin-bottom: 25px;   /* puedes dejarlo así */
+    /* SIN margin-top aquí */
+
+    /* 👉 esto mueve SOLO el logo hacia abajo */
+    transform: translateY(80px);
+}
+
+
+
+
+
+.sidebar-logo-img {
+    max-width: 180px;   /* más grande */
+    height: auto;
+    display: inline-block;
+}
+
+.admin-sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;        /* un poquito más separados */
+    margin-top: 140px; /* los baja más hacia el centro */
+}
+
+
+
+/* TODOS los botones del menú lateral */
+.sidebar-link {
+    display: block;
+    width: 240px;                  /* más ancho */
+    margin: 0 auto;
+    padding: 14px 0;               /* más alto */
+    text-align: center;
+
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;            /* texto un poquito más grande */
+    color: #0f2c4c;
+    background: transparent;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+    box-sizing: border-box;
+}
+
+
+.sidebar-link:hover {
+    background: rgba(6, 35, 63, 0.12);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Botón seleccionado */
+.sidebar-link.active {
+    background: #06233f;           /* mismo azul oscuro que usas en el panel */
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.30);
+}
+
+
+
+.sidebar-logout {
+    margin-top: auto;          /* se va al fondo del panel */
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: #0f2c4c;
+    font-size: 1rem;
+    font-weight: 600;
+    align-self: center;
+    text-align: center;
+    display: block;
+}
+
+
+
+/* ---------- CONTENIDO PRINCIPAL ---------- */
+
+.admin-main {
+    padding: 20px 24px 40px;
+    background: transparent;
+}
+
+
+/* Encabezado interno */
+.admin-header {
+    background: #173b65;                       /* mismo azul que las tarjetas */
+    color: #ffffff;                            /* texto blanco */
+    border-radius: 18px;
+    padding: 16px 22px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    margin-bottom: 20px;
+}
+
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.admin-header span {
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: #555;
+}
+
+/* Tarjetas dentro del panel */
+.admin-card {
+    margin-bottom: 22px;
+}
+
+/* Títulos y subtítulos de secciones */
+.admin-section-title {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+}
+
+.admin-section-subtitle {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    color: #e0e6f0;          /* gris claro para fondo oscuro */
+}
+
+/* ---------- FORMULARIO DE BÚSQUEDA ---------- */
+
+.admin-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-search-input-wrapper {
+    flex: 1;
+    min-width: 260px;
+}
+
+.admin-search-form input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d0d0d0;
+    background: #f7f7f7;
+    font-size: 0.95rem;
+}
+
+/* ---------- BOTONES CRUD ---------- */
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.admin-action-btn {
+    min-width: 120px;
+}
+
+/* Botón degradado ya lo usas en login y despachante */
+.btn-gradient {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #ff5f6d, #6366f1);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+}
+
+/* Botón secundario (editar) */
+.btn-secondary {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    background: #e5e9ff;
+    color: #333;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-secondary:hover {
+    background: #d4dcff;
+}
+
+/* Botón peligro (eliminar) */
+.btn-danger {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    background: #ff4d4d;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-danger:hover {
+    background: #e63b3b;
+}
+
+/* ---------- ÚLTIMOS MOVIMIENTOS ---------- */
+
+.admin-movements-box {
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 14px 14px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.12);     /* un poco más claro que la tarjeta */
+    color: #ffffff;
+}
+
+.admin-movements-box ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.admin-movements-box li {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.admin-empty {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* ---------- RESPONSIVE SIMPLE ---------- */
+
+@media (max-width: 900px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .admin-sidebar-menu {
+        flex-direction: row;
+    }
+
+    .sidebar-logout {
+        margin-top: 0;
+    }
+}
+/* =========================== */
+/* PANEL DESPACHANTE MAQUETA   */
+/* =========================== */
+
+.desp-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 0px);
+    gap: 0;
+}
+
+/* ---------- LATERAL IZQUIERDO ---------- */
+
+.desp-sidebar {
+    background: #ffffff;
+    color: #0f2c4c;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 18px;
+    border-radius: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.desp-sidebar-logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.desp-sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.desp-sidebar-link {
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #0f2c4c;
+    transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+}
+
+.desp-sidebar-link:hover {
+    background: rgba(15, 44, 76, 0.08);
+    transform: translateX(2px);
+}
+
+.desp-sidebar-link.active {
+    background: #0f2c4c;
+    color: #ffffff;
+}
+
+.desp-sidebar-logout {
+    margin-top: 40px;
+    text-decoration: none;
+    color: #d0d4e0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    align-self: center;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.desp-sidebar-logout:hover {
+    opacity: 1;
+}
+
+/* ---------- CONTENIDO PRINCIPAL ---------- */
+
+.desp-main {
+    padding: 20px 24px 40px;
+    background: transparent;
+}
+
+
+/* Encabezado Hola, despachante */
+.desp-header {
+    background: #173b65;
+    border-radius: 18px;
+    padding: 16px 22px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.desp-header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.desp-header span {
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: #cfd6e5;
+}
+
+/* Tarjetas principales */
+.desp-card {
+    background: #173b65;
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    margin-bottom: 20px;
+}
+
+.desp-section-title {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+}
+
+.desp-section-subtitle {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    color: #e0e6f0;
+}
+
+/* Buscador (parte de arriba) */
+.desp-search-card {
+    margin-bottom: 24px;
+}
+
+.desp-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.desp-search-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+}
+
+.desp-search-input-wrapper input {
+    width: 100%;
+    padding: 10px 12px 10px 34px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    background: #ffffff;
+    color: #111;
+    font-size: 0.95rem;
+}
+
+.desp-search-input-wrapper input::placeholder {
+    color: #777;
+}
+
+.desp-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    opacity: 0.8;
+}
+
+/* Resultados debajo del input */
+.desp-search-results {
+    margin-top: 6px;
+    background: rgba(0,0,0,0.18);
+    border-radius: 10px;
+    padding: 10px 12px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.desp-search-results ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+}
+
+.desp-search-results li {
+    margin-bottom: 4px;
+}
+
+/* Tarjeta grande de detalle */
+.desp-detail-card {
+    min-height: 200px;
+}
+
+.desp-detail-box {
+    margin-top: 10px;
+    background: rgba(0,0,0,0.18);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+}
+
+.desp-placeholder {
+    font-size: 0.9rem;
+    color: #d0d6e5;
+}
+
+/* Responsive simple */
+@media (max-width: 900px) {
+    .desp-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .desp-sidebar {
+        border-radius: 0 0 24px 24px;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .desp-sidebar-menu {
+        flex-direction: row;
+    }
+
+    .desp-sidebar-logout {
+        margin-top: 0;
+    }
+}
+
+/* ========================================== */
+/* INICIO DESPACHANTE - PANTALLA DE BIENVENIDA */
+/* ========================================== */
+
+.desp-inicio-main {
+    background: transparent;
+}
+
+
+/* Tarjeta de bienvenida (texto debajo de "Hola, despachante") */
+.desp-inicio-welcome-card {
+    background: #0b2f52;
+    color: #f7f9ff;
+    padding: 18px 22px;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    margin-bottom: 22px;
+}
+
+.desp-inicio-welcome-card h2 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+}
+
+/* Fila de botones tipo píldora */
+/* Fila de botones debajo del hero */
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;              /* separación entre los dos botones */
+    
+    justify-content: center;   /* centrados */
+    margin-top: 32px;          /* espacio desde el cuadro azul */
+    margin-bottom: 32px;       /* espacio antes de "Novedades" */
+}
+
+
+/* Responsive: en pantallas pequeñas, uno debajo del otro */
+@media (max-width: 900px) {
+    .home-hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+
+
+
+/* Botones alargados (píldora) */
+.desp-pill-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 28px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    background: linear-gradient(90deg, #ff5f6d, #6366f1);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.desp-pill-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+}
+
+/* Grid general: novedades grande + dos cuadros pequeños */
+.desp-inicio-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.1fr;
+    grid-template-rows: auto auto;
+    gap: 18px;
+}
+
+/* Tarjeta grande (Novedades) ocupa dos filas */
+.desp-card-large {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+
+    background: #0b2f52;
+    color: #f7f9ff;
+    border-radius: 24px;
+    padding: 18px 22px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.desp-card-large h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.desp-card-large ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+}
+
+/* Tarjetas pequeñas: Favoritos y Tutorial */
+.desp-card-small {
+    background: #0b2f52;
+    color: #f7f9ff;
+    border-radius: 24px;
+    padding: 16px 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    font-size: 0.95rem;
+}
+
+.desp-card-small h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+/* Responsive: en pantallas pequeñas, hacer todo en una sola columna */
+@media (max-width: 900px) {
+    .desp-inicio-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .desp-card-large {
+        grid-column: 1 / 2;
+        grid-row: 1 / s2;
+    }
+
+    .desp-card-small {
+        grid-column: 1 / 2;
+    }
+}
+
+/* ============================== */
+/* PANTALLA HISTORIAL DESPACHANTE */
+/* ============================== */
+
+.historial-main {
+    background: transparent;
+}
+
+
+/* Botones superiores limpiar / exportar */
+.hist-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+
+    /* MÁS ESPACIO ENTRE BOTONES */
+    gap: 26px;
+
+    /* MOVER EL GRUPO DE BOTONES A LA IZQUIERDA */
+    justify-content: flex-start;
+    margin-left: 40px;
+    margin-bottom: 20px;
+}
+
+
+
+/* puedes cambiar un poco el color individual si quieres */
+.hist-btn-clear {
+    background: linear-gradient(90deg, #ff8a5c, #ff5f6d);
+}
+
+.hist-btn-export {
+    background: linear-gradient(90deg, #6366f1, #7c3aed);
+}
+
+/* Tarjetas del historial */
+.hist-card {
+    background: #0b2f52;
+    color: #f7f9ff;
+    border-radius: 24px;
+    padding: 18px 22px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    margin-bottom: 20px;
+}
+
+.hist-card h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+}
+
+.hist-subtitle {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: #cdd6ff;
+}
+
+/* Contenedor para centrar la pastilla de total de búsquedas */
+.hist-summary-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+/* Pastilla "Total de búsquedas realizadas" */
+.hist-summary-card {
+    background: #0b2f52;
+    color: #f7f9ff;
+    border-radius: 999px;
+    padding: 10px 28px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* Botón FILTRAR (reusa estilo de desp-pill-btn) */
+.hist-btn-filter {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+/* Los otros dos ya tienen su gradiente, solo afinamos si hace falta */
+.hist-btn-export {
+    background: linear-gradient(90deg, #6366f1, #7c3aed);
+}
+
+.hist-btn-clear {
+    background: linear-gradient(90deg, #f97316, #ef4444);
+}
+
+
+/* Lista de últimas búsquedas */
+.hist-search-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.hist-search-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hist-search-list li:last-child {
+    border-bottom: none;
+}
+
+
+/* Fila de anillos */
+.hist-rings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 10px;
+}
+
+/* Cada item (anillo + etiqueta) */
+.hist-ring-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 140px;
+}
+
+/* Anillo exterior */
+.hist-ring {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 10px solid #ff5f6d;                /* color del anillo */
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #ffffff33, #0b2f52);
+}
+
+/* Círculo interior */
+.hist-ring-inner {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #0b2f52;
+    border: 3px solid #f7f9ff;
+}
+
+/* Etiqueta debajo del anillo */
+.hist-ring-label {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* Responsive: si la pantalla es angosta, poner los anillos en columna */
+@media (max-width: 900px) {
+    .hist-rings-row {
+        justify-content: center;
+    }
+}
+
+/* Pastilla de total arriba */
+.hist-total-top {
+    background: #0b2f52;
+    color: #f7f9ff;
+    padding: 14px 40px;        /* MÁS GRANDE */
+    border-radius: 999px;
+    font-size: 1.1rem;        /* TEXTO MÁS GRANDE */
+    font-weight: 600;
+
+    /* POSICIÓN CORRECTA */
+    display: inline-block;
+    margin-left: 40px;        /* Mover a la izquierda */
+    margin-top: 20px;
+    margin-bottom: 25px;
+
+    box-shadow: 0 10px 22px rgba(0,0,0,0.35);
+}
+
+
+
+
+/* ============================================= */
+/* TARJETA DE ESTADÍSTICAS EN INICIO DESPACHANTE */
+/* ============================================= */
+
+.desp-stats-card {
+    margin-top: 26px;
+    background: #0b2f52;
+    color: #f7f9ff;
+    border-radius: 24px;
+    padding: 18px 22px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.desp-stats-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+}
+
+.desp-stats-text {
+    margin: 0 0 18px;
+    font-size: 0.95rem;
+    max-width: 900px;
+}
+
+.desp-stats-note {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+/* Centrar un poco los anillos dentro de esta tarjeta */
+.desp-stats-card .hist-rings-row {
+    justify-content: center;
+}
+
+.desp-stats-card .hist-ring-item {
+    align-items: center;
+}
+
+/* ====== TABLA DEL BUSCADOR DE ARANCELES ====== */
+.tabla-resultados {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;          /* celdas blancas */
+}
+
+.tabla-resultados th,
+.tabla-resultados td {
+    padding: 8px 10px;
+    border: 1px solid #e5e5e5;
+    color: #111 !important;       /* texto negro / gris oscuro */
+    font-size: 0.95rem;
+}
+
+.tabla-resultados th {
+    background: #f3f3f3;          /* cabecera gris */
+    font-weight: 600;
+    text-align: left;
+}
+
+/* MODAL DE DETALLE DE ARANCEL */
+
+.detalle-overlay.oculto { display: none !important; }
+
+
+.detalle-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);      /* oscurece el fondo */
+    backdrop-filter: blur(3px);          /* difuminado estilo Armani */
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;                       /* por encima de todo */
+}
+
+/* Caja blanca del modal */
+.detalle-modal {
+    background: #ffffff;
+    color: #111;
+    border-radius: 20px;
+    padding: 22px 26px;
+    max-width: 600px;
+    width: 90%;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    position: relative;
+}
+
+/* Botón de cerrar (X) */
+.detalle-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    border: none;
+    background: transparent;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Grid interno para alinear los textos */
+.detalle-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 0.95rem;
+}
+
+/* Botón "Ver detalles" estilo link */
+.link-detalle {
+    border: none;
+    background: none;
+    padding: 0;
+    color: #1d4ed8;           /* azul link */
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.link-detalle:hover {
+    color: #1e40af;
+}
+
+/* BOTÓN REDONDO PARA CERRAR/VOLVER */
+.detalle-close-round {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #0f2c4c;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.detalle-close-round:hover {
+    background: #123a63;
+    transform: scale(1.05);
+}
+
+/* REUBICAR LA ESTRELLA MÁS ABAJO */
+.detalle-fav-btn {
+    position: absolute;
+    top: 18px;
+    right: 70px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #ffcc00;
+    transition: transform 0.2s ease;
+}
+
+.detalle-fav-btn:hover {
+    transform: scale(1.2);
+}
+
+/* ===================================== */
+/* CLASIFICACIÓN ARANCELARIA DESPACHANTE */
+/* ===================================== */
+
+.clasif-main {
+    background: transparent;
+}
+
+/* Fila de tabs (Capítulos / Partidas / Subpartidas) */
+.clasif-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.clasif-tab-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    background: #0b2f52;
+    color: #f7f9ff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+.clasif-tab-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.45);
+}
+
+.clasif-tab-btn.active {
+    background: linear-gradient(90deg, #ff5f6d, #6366f1);
+}
+
+/* Tarjeta que envuelve cada tabla */
+.clasif-card {
+    margin-top: 10px;
+}
+
+/* Mostrar/ocultar paneles de tabs */
+.clasif-panel {
+    display: none;
+}
+
+.clasif-panel.active {
+    display: block;
+}
+
+/* Tabla de clasificación */
+.clasif-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.95rem;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.clasif-table thead tr {
+    background: #0b2f52;
+    color: #f7f9ff;
+}
+
+.clasif-table th,
+.clasif-table td {
+    padding: 8px 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+.clasif-table tbody tr:nth-child(even) {
+    background: rgba(255,255,255,0.03);
+}
+
+.clasif-table tbody tr:nth-child(odd) {
+    background: rgba(0,0,0,0.08);
+}
+
+.detalle-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* Botones pequeños */
+.btn-small {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* Botón guardar/editar */
+.btn-gradient {
+    background: linear-gradient(135deg, #1b67a5, #0b2f52);
+    color: white;
+    border: none;
+}
+
+/* Botón eliminar */
+.btn-danger {
+    background: #c62828;
+    border: none;
+    color: white;
+}
+
+/* ==== TABLA DE USUARIOS: TODAS LAS FILAS BLANCAS ==== */
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.user-table th,
+.user-table td {
+    padding: 8px 10px;
+    border: 1px solid #e5e5e5;
+    font-size: 0.95rem;
+}
+
+/* Cabecera azul oscuro */
+.user-table thead tr {
+    background: #173b65;
+    color: #ffffff;
+}
+
+/* Todas las filas del cuerpo en blanco */
+.user-table tbody tr {
+    background-color: #ffffff !important;
+    color: #111 !important;
+}
+
+/* Anula cualquier rayado (striped) previo */
+.user-table tbody tr:nth-child(even),
+.user-table tbody tr:nth-child(odd) {
+    background-color: #ffffff !important;
+}
+
+.tabla-scroll {
+    max-height: 500px;      /* ajusta la altura como quieras */
+    overflow-y: auto;       /* activa scroll vertical */
+    overflow-x: auto;       /* scroll horizontal si es necesario */
+    background: white;
+    border-radius: 8px;
+}
+
+/* Para que el head quede fijo arriba */
+.tabla-scroll table thead th {
+    position: sticky;
+    top: 0;
+    background: #f3f3f3;
+    z-index: 2;
+}
+
+/* ==== CONTENEDOR CON SCROLL PARA TABLAS GRANDES ==== */
+.tabla-scroll {
+    max-height: 500px;      /* altura visible; puedes subir o bajar este valor */
+    overflow-y: auto;       /* scroll vertical */
+    overflow-x: auto;       /* por si se desborda en horizontal */
+    background: #ffffff;
+    border-radius: 12px;
+    margin-top: 8px;
+}
+
+/* Encabezado fijo dentro del scroll */
+.tabla-scroll table thead th {
+    position: sticky;
+    top: 0;
+    background: #f3f3f3;
+    z-index: 2;
+}
+
+/* Dropdown de filtro en historial, con estilo de píldora */
+.hist-select {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    background: linear-gradient(90deg, #22c55e, #16a34a); /* como un botón FILTRAR */
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    margin-right: 6px;
+}
+
+/* Flechita blanca a la derecha */
+.hist-select {
+    background-image: url("data:image/svg+xml,%3Csvg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+    padding-right: 40px; /* espacio para la flecha */
+}
+/* Contenedor absoluto para los filtros de clasificación (alineados a la derecha) */
+.desp-card.clasif-card {
+    position: relative; /* necesario para que el posicionamiento absoluto funcione */
+}
+
+.clasif-filtros-container {
+    position: absolute;
+    top: 85px;            /* ajusta verticalmente según prefieras */
+    right: 24px;          /* separación del borde derecho de la tarjeta */
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 50;
+    white-space: nowrap;  /* evita saltos indeseados */
+}
+
+/* Ajustes para que labels y selects queden alineados en una línea */
+.clasif-filtros-container label {
+    margin: 0 6px 0 0;
+    font-weight: 600;
+    color: #f7f9ff;
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 1;
+    font-size: 0.98rem;
+}
+
+.clasif-filtros-container select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    background: #ffffff;
+    color: #111;
+    display: inline-block;
+    vertical-align: middle;
+    min-width: 140px;
+}
+
+/* Botón Filtrar */
+.clasif-filtros-container button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, #ff5f6d, #6366f1);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Responsive: en pantallas pequeñas hacemos que vuelva al flujo normal */
+@media (max-width: 900px) {
+    .clasif-filtros-container {
+        position: static;
+        margin-top: 12px;
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .clasif-filtros-container select {
+        min-width: 140px; /* se ajusta si hace falta */
+    }
+}
+
+/* ===========================
+   Scroll para Novedades y Favoritos
+   =========================== */
+
+.novedades-box, .favoritos-box {
+    max-height: 420px;        /* ajusta si quieres más o menos alto */
+    overflow-y: auto;
+    padding-right: 8px;       /* espacio para la barra de scroll */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* pequeñas mejoras visuales para el scrollbar (opcionales) */
+.novedades-box::-webkit-scrollbar,
+.favoritos-box::-webkit-scrollbar {
+    width: 10px;
+}
+.novedades-box::-webkit-scrollbar-thumb,
+.favoritos-box::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.18);
+    border-radius: 8px;
+}
+.novedades-box::-webkit-scrollbar-track,
+.favoritos-box::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Asegurar que la tarjeta de favoritos no crezca demasiado en pantallas pequeñas */
+@media (max-width: 1000px) {
+    .favoritos-box {
+        max-height: 300px;
+    }
+}
+

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin - SISARM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Panel de Administrador</h2>
+
+    <ul>
+        <li><a href="{{ url_for('admin_aranceles') }}">Gestionar aranceles</a></li>
+    </ul>
+</div>
+{% endblock %}

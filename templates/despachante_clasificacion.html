@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Clasificación arancelaria{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block content %}
+
+<div class="desp-layout">
+
+    <!-- LATERAL IZQUIERDO -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                 alt="SISARM"
+                 class="sidebar-logo-img">
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('despachante_inicio') }}"
+               class="sidebar-link {% if active_tab == 'inicio' %}active{% endif %}">
+                Inicio
+            </a>
+            <a href="{{ url_for('despachante_buscar') }}"
+               class="sidebar-link {% if active_tab == 'buscador' %}active{% endif %}">
+                Buscador
+            </a>
+            <a href="{{ url_for('despachante_historial') }}"
+               class="sidebar-link {% if active_tab == 'historial' %}active{% endif %}">
+                Historial
+            </a>
+            <a href="{{ url_for('despachante_clasificacion') }}"
+               class="sidebar-link {% if active_tab == 'clasificacion' %}active{% endif %}">
+                Clasificación
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="desp-main clasif-main">
+
+        <!-- Encabezado -->
+        <header class="desp-header">
+            <h1>
+                Clasificación arancelaria
+                <span>(capítulos, partidas y subpartidas)</span>
+            </h1>
+        </header>
+
+    
+
+                <!-- PANEL: CAPÍTULOS -->
+        <div class="desp-card clasif-card clasif-panel active"
+             data-tab="capitulos">
+
+            <h2 class="desp-section-title">Capítulos del arancel</h2>
+            <p class="desp-section-subtitle">
+                Vista del capítulo seleccionado y todas sus subpartidas
+                usando la misma tabla del buscador.
+            </p>
+
+            <!-- ================================================== -->
+            <!-- FORMULARIO DE FILTROS ALINEADOS A LA IZQUIERDA -->
+            <!-- ================================================== -->
+            <form method="get" action="{{ url_for('despachante_clasificacion') }}"
+                style="margin-bottom:12px; display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap;">
+
+            <!-- Capítulo -->
+            <div style="display:flex; flex-direction:column;">
+                <label style="font-weight:600; color:#f7f9ff; margin-bottom:4px;">Capítulo:</label>
+                <select id="select-capitulo" name="capitulo"
+                        style="padding:8px 10px; border-radius:8px; border:1px solid #d0d0d0; min-width:260px;">
+                    {% for c in capitulos %}
+                        <option value="{{ c.codigo }}" {% if c.codigo == capitulo_seleccionado %}selected{% endif %}>
+                            {{ c.titulo }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Tipo de documento -->
+            <div style="display:flex; flex-direction:column;">
+                <label style="font-weight:600; color:#f7f9ff; margin-bottom:4px;">Tipo de documento:</label>
+                <select name="tipo_documento"
+                        style="padding:8px 10px; border-radius:8px; border:1px solid #d0d0d0; min-width:160px;">
+                    <option value="">Todos</option>
+                    <option value="C" {% if request.args.tipo_documento == 'C' %}selected{% endif %}>C</option>
+                    <option value="C-CITES" {% if request.args.tipo_documento == 'C-CITES' %}selected{% endif %}>C-CITES</option>
+                </select>
+            </div>
+
+            <!-- Botón Filtrar -->
+            <button type="submit"
+                    style="padding:10px 18px; border-radius:8px; border:none;
+                           background:linear-gradient(90deg,#ff5f6d,#6366f1); color:white; font-weight:600;">
+                Filtrar
+            </button>
+
+        </form>
+
+
+
+
+            <!-- 🔁 MISMA TABLA QUE EL BUSCADOR CON SCROLL -->
+            <div class="tabla-scroll">
+                <table class="tabla-resultados">
+                    <thead>
+                        <tr>
+                            <th>Código subpartida</th>
+                            <th>Descripción</th>
+                            <th>GA</th>
+                            <th>IEHD</th>
+                            <th>Unidad</th>
+                            <th>Control frontera</th>
+                            <th>Tipo doc.</th>
+                            <th>Entidad competente</th>
+                            <th>Disp. legal</th>
+                            <th>Documento respaldo</th>
+                            <th>Observaciones</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resultados %}
+                        <tr>
+                            <td>{{ r.codigo_subpartida }}</td>
+                            <td>{{ r.descripcion_subpartida }}</td>
+                            <td>{{ r.ga_porcentaje }}</td>
+                            <td>{{ r.porcentaje_iehd }}</td>
+                            <td>{{ r.unidad_medida }}</td>
+                            <td>{{ r.medida_en_frontera }}</td>
+                            <td>{{ r.tipo_documento }}</td>
+                            <td>{{ r.tipo_entidad_emite }}</td>
+                            <td>{{ r.disp_legal }}</td>
+                            <td>{{ r.documento }}</td>
+                            <td>{{ r.observaciones }}</td>
+                            <td>
+                                <!-- Opcional: mismo botón Ver detalles que en el buscador -->
+                                <button
+                                    type="button"
+                                    class="link-detalle"
+                                    data-codigo="{{ r.codigo_subpartida }}"
+                                    data-descripcion="{{ r.descripcion_subpartida }}"
+                                    data-ga="{{ r.ga_porcentaje }}"
+                                    data-iehd="{{ r.porcentaje_iehd }}"
+                                    data-unidad="{{ r.unidad_medida }}"
+                                    data-control="{{ r.medida_en_frontera }}"
+                                    data-tipo-doc="{{ r.tipo_documento }}"
+                                    data-entidad="{{ r.tipo_entidad_emite }}"
+                                    data-disposicion="{{ r.disp_legal }}"
+                                    data-documento="{{ r.documento }}"
+                                    data-observaciones="{{ r.observaciones }}">
+                                    
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="12">No hay registros para este capítulo.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+
+        <!-- PANEL: PARTIDAS -->
+        <div class="desp-card clasif-card clasif-panel"
+             data-tab="partidas">
+            <h2 class="desp-section-title">Partidas (4 dígitos)</h2>
+            <p class="desp-section-subtitle">
+                Partidas arancelarias dentro de cada capítulo.
+            </p>
+
+            <table class="clasif-table">
+                <thead>
+                    <tr>
+                        <th>Capítulo</th>
+                        <th>Código partida</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in partidas %}
+                    <tr>
+                        <td>{{ p.capitulo }}</td>
+                        <td>{{ p.codigo }}</td>
+                        <td>{{ p.descripcion }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PANEL: SUBPARTIDAS -->
+        <div class="desp-card clasif-card clasif-panel"
+             data-tab="subpartidas">
+
+            <h2 class="desp-section-title">Subpartidas del arancel</h2>
+            <p class="desp-section-subtitle">
+                Tabla de subpartidas con el mismo estilo del buscador.
+            </p>
+
+            <!-- 🔹 AQUÍ USAMOS EXACTAMENTE LA MISMA ESTRUCTURA QUE EN EL BUSCADOR -->
+            <div class="desp-search-results">
+                {% if subpartidas %}
+                    <p>Se encontraron {{ subpartidas|length }} subpartidas.</p>
+
+                    <table class="tabla-resultados">
+                        <thead>
+                            <tr>
+                                <th>Código subpartida</th>
+                                <th>Descripción</th>
+                                <th>GA %</th>
+                                <th>IEHD %</th>
+                                <th>Unidad</th>
+                                <th>Control frontera</th>
+                                <th>Tipo doc.</th>
+                                <th>Entidad</th>
+                                <th>Disp. legal</th>
+                                <th>Documento</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in subpartidas %}
+                            <tr>
+                                <!-- IMPORTANTE: estos nombres de campo deben coincidir con tu consulta SQL -->
+                                <td>{{ r.codigo_subpartida }}</td>
+                                <td>{{ r.descripcion_subpartida }}</td>
+                                <td>{{ r.ga_porcentaje if r.ga_porcentaje is not none else '—' }}</td>
+                                <td>{{ r.porcentaje_iehd if r.porcentaje_iehd is not none else '—' }}</td>
+                                <td>{{ r.unidad_medida or '—' }}</td>
+                                <td>{{ r.medida_en_frontera or '—' }}</td>
+                                <td>{{ r.tipo_documento or '—' }}</td>
+                                <td>{{ r.tipo_entidad_emite or '—' }}</td>
+                                <td>{{ r.disp_legal or '—' }}</td>
+                                <td>{{ r.documento or '—' }}</td>
+                                <td>{{ r.observaciones or '—' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="desp-placeholder">
+                        No hay subpartidas para mostrar todavía.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}

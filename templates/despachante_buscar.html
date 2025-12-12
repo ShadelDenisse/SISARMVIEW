@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Panel despachante{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block content %}
+
+<div class="desp-layout">
+
+    <!-- LATERAL IZQUIERDO -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                 alt="SISARM"
+                 class="sidebar-logo-img">
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('despachante_inicio') }}"
+                class="sidebar-link {% if active_tab == 'inicio' %}active{% endif %}">
+                Inicio
+            </a>
+            <a href="{{ url_for('despachante_buscar') }}"
+                class="sidebar-link {% if active_tab == 'buscador' %}active{% endif %}">
+                Buscador
+            </a>
+            <a href="{{ url_for('despachante_historial') }}"
+                class="sidebar-link {% if active_tab == 'historial' %}active{% endif %}">
+                Historial
+            </a>
+            <a href="#" class="sidebar-link {% if active_tab == 'capitulos' %}active{% endif %}">
+                Clasificacion
+            </a>
+           
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="desp-main">
+
+       
+
+        <!-- Tarjeta de buscador (zona superior) -->
+                <!-- Tarjeta de buscador (zona superior) -->
+        <div class="desp-card desp-search-card">
+
+            <h2 class="desp-section-title">Buscador de aranceles</h2>
+            <p class="desp-section-subtitle">
+                Aquí podrás buscar aranceles por código de subpartida o por descripción de la mercancía.
+            </p>
+
+            <!-- Fila del input de búsqueda -->
+            <form method="POST" class="desp-search-row">
+                <div class="desp-search-input-wrapper">
+                    <span class="desp-search-icon">🔍</span>
+                    <input
+                        type="text"
+                        name="criterio"
+                        value="{{ criterio }}"
+                        placeholder="Ej: 0101.21.00.00 o 'reproductores de raza pura'"
+                    >
+                </div>
+                <button type="submit" class="btn-gradient">
+                    Buscar
+                </button>
+            </form>
+
+            <!-- Resultados debajo del input -->
+            <div class="desp-search-results">
+                {% if resultados %}
+                    <p>Se encontraron {{ resultados|length }} resultados.</p>
+
+                    <table class="tabla-resultados">
+                        <thead>
+                            <tr>
+                                <th>Código subpartida</th>
+                                <th>Descripción</th>
+                                <th>GA %</th>
+                                <th>IEHD %</th>
+                                <th>Unidad</th>
+                                <th>Control frontera</th>
+                                <th>Tipo doc.</th>
+                                <th>Entidad</th>
+                                <th>Disp. legal</th>
+                                <th>Documento</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in resultados %}
+                            <tr>
+                                <td>{{ r.codigo_subpartida }}</td>
+                                <td>{{ r.descripcion_subpartida }}</td>
+                                <td>{{ r.ga_porcentaje if r.ga_porcentaje is not none else '—' }}</td>
+                                <td>{{ r.porcentaje_iehd if r.porcentaje_iehd is not none else '—' }}</td>
+                                <td>{{ r.unidad_medida or '—' }}</td>
+                                <td>{{ r.medida_en_frontera or '—' }}</td>
+                                <td>{{ r.tipo_documento or '—' }}</td>
+                                <td>{{ r.tipo_entidad_emite or '—' }}</td>
+                                <td>{{ r.disp_legal or '—' }}</td>
+                                <td>{{ r.documento or '—' }}</td>
+                                <td>{{ r.observaciones or '—' }}</td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="link-detalle"
+                                        data-codigo="{{ r.codigo_subpartida }}"
+                                        data-descripcion="{{ r.descripcion_subpartida }}"
+                                        data-ga="{{ r.ga_porcentaje if r.ga_porcentaje is not none else '—' }}"
+                                        data-iehd="{{ r.porcentaje_iehd if r.porcentaje_iehd is not none else '—' }}"
+                                        data-unidad="{{ r.unidad_medida or '—' }}"
+                                        data-frontera="{{ r.medida_en_frontera or '—' }}"
+                                        data-tipo-doc="{{ r.tipo_documento or '—' }}"
+                                        data-entidad="{{ r.tipo_entidad_emite or '—' }}"
+                                        data-disp-legal="{{ r.disp_legal or '—' }}"
+                                        data-documento="{{ r.documento or '—' }}"
+                                        data-observaciones="{{ r.observaciones or '—' }}"
+                                    >
+                                        Ver detalles
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    {% if criterio %}
+                        <p class="desp-placeholder">
+                            No se encontraron resultados para:
+                            <strong>{{ criterio }}</strong>
+                        </p>
+                    {% else %}
+                        <p class="desp-placeholder">
+                            (aquí se mostrarán los resultados de la búsqueda
+                            relacionados con la palabra que se está escribiendo)
+                        </p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        
+
+        
+    </section>
+</div>
+
+<!-- MODAL DE DETALLE DE ARANCEL -->
+<div id="detalle-overlay" class="detalle-overlay oculto">
+    <div class="detalle-modal">
+
+        <!-- BOTÓN CERRAR (X) REDONDO -->
+        <button class="detalle-close-round" id="detalle-close-round" type="button">✕</button>
+
+        <!-- BOTÓN FAVORITO (⭐) -->
+        <button id="detalle-favorito" class="detalle-fav-btn" title="Añadir a favoritos">⭐</button>
+
+        <h3>Detalle del arancel</h3>
+
+        <div class="detalle-grid">
+
+            <p><strong>Código subpartida:</strong> <span id="det-codigo"></span></p>
+            <p><strong>Descripción:</strong> <span id="det-descripcion"></span></p>
+            <p><strong>GA %:</strong> <span id="det-ga"></span></p>
+            <p><strong>IEHD %:</strong> <span id="det-iehd"></span></p>
+            <p><strong>Unidad:</strong> <span id="det-unidad"></span></p>
+            <p><strong>Control frontera:</strong> <span id="det-frontera"></span></p>
+            <p><strong>Tipo documento:</strong> <span id="det-tipo-doc"></span></p>
+            <p><strong>Entidad:</strong> <span id="det-entidad"></span></p>
+            <p><strong>Disposición legal:</strong> <span id="det-disp-legal"></span></p>
+            <p><strong>Documento:</strong> <span id="det-documento"></span></p>
+            <p><strong>Observaciones:</strong> <span id="det-observaciones"></span></p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

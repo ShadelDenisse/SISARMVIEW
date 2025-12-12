@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Editar usuario{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <main class="admin-main">
+
+        <section class="card admin-card">
+            <h2 class="admin-section-title">Editar usuario</h2>
+
+            <form method="POST" class="admin-form">
+
+                <label>Nombre de usuario</label>
+                <input type="text" name="username" value="{{ usuario.username }}" required>
+
+                <label>Rol</label>
+                <select name="role">
+                    <option value="admin" {% if usuario.role=='admin' %}selected{% endif %}>Administrador</option>
+                    <option value="despachante" {% if usuario.role=='despachante' %}selected{% endif %}>Despachante</option>
+                </select>
+
+                <label>Licencia</label>
+                <select name="licencia">
+                    <option value="1 año" {% if usuario.licencia=='1 año' %}selected{% endif %}>1 año</option>
+                    <option value="2 años" {% if usuario.licencia=='2 años' %}selected{% endif %}>2 años</option>
+                </select>
+
+                <label>Estado</label>
+                <select name="estado">
+                    <option value="activo" {% if usuario.estado=='activo' %}selected{% endif %}>Activo</option>
+                    <option value="inactivo" {% if usuario.estado=='inactivo' %}selected{% endif %}>Inactivo</option>
+                </select>
+
+                <button type="submit" class="btn-gradient" style="margin-top:18px;">
+                    Guardar cambios
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+{% endblock %}

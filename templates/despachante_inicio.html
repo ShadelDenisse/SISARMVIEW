@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Inicio - Despachante{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+    <!-- LATERAL IZQUIERDO (logo + menú) -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                 alt="SISARM"
+                 class="sidebar-logo-img">
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('despachante_inicio') }}"
+                class="sidebar-link {% if active_tab == 'inicio' %}active{% endif %}">
+                Inicio
+            </a>
+            <a href="{{ url_for('despachante_buscar') }}"
+                class="sidebar-link {% if active_tab == 'buscador' %}active{% endif %}">
+                Buscador
+            </a>
+            <a href="{{ url_for('despachante_historial') }}"
+                class="sidebar-link {% if active_tab == 'historial' %}active{% endif %}">
+                Historial
+            </a>
+            <a href="{{ url_for('despachante_clasificacion') }}"
+                class="sidebar-link {% if active_tab == 'clasificacion' %}active{% endif %}">
+                Clasificación
+            </a>
+
+           
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="admin-main desp-inicio-main">
+
+        <!-- Encabezado tipo “Hola, despachante” -->
+                <!-- HERO UNIFICADO: saludo + texto + botones -->
+                <!-- Encabezado tipo “Hola, despachante” -->
+        <!-- HERO UNIFICADO: solo saludo + textos -->
+                <!-- Encabezado tipo “Hola, despachante” -->
+        <div class="admin-header home-hero">
+            <h1 class="home-hero-title">
+                Hola, despachante
+                <span class="home-hero-role">(despachante)</span>
+            </h1>
+
+            <p class="home-hero-subtitle">
+                Bienvenido al módulo de clasificación arancelaria
+            </p>
+
+            <p class="home-hero-text">
+                Desde aquí podrás acceder rápidamente al buscador de aranceles, revisar tutoriales,
+                consultar novedades y ver recursos útiles para tu trabajo diario.
+            </p>
+        </div>
+
+        
+
+
+        <!-- Zona principal con 3 bloques: Novedades grande + Favoritos / Tutorial -->
+        <div class="desp-inicio-grid">
+
+            <!-- Bloque grande: Novedades -->
+            <div class="desp-card-large">
+                <h3>Novedades</h3>
+                <p style="margin-top:6px; margin-bottom:12px; color: #dfe9ff;">
+                    Aquí se mostrarán noticias breves sobre cambios en aranceles, actualizaciones del sistema o avisos importantes de la aduana.
+                </p>
+                <!-- Contenedor con scroll -->
+                <div class="novedades-box" style="background:transparent; padding-right:6px;">
+                    <ul style="padding-left:18px; margin:0; color:#e6f0ff;">
+                        <li>(Ejemplo) Actualización de aranceles para productos tecnológicos.</li>
+                        <li>(Ejemplo) Nuevo procedimiento para clasificar mercancías peligrosas.</li>
+                        <li>(Ejemplo) Mantenimiento programado del sistema el fin de semana.</li>
+                        <!-- Si fueran items dinámicos, mantenlos en un for -->
+                        {# ejemplo dinámico:
+                            {% for n in novedades %}
+                                <li>{{ n.titulo }} — <small>{{ n.fecha }}</small></li>
+                            {% endfor %}
+                        #}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Favoritos (derecha pequeña) -->
+            <div class="desp-card-small" style="padding-bottom:12px;">
+                <h3>Favoritos</h3>
+
+                <!-- Contenedor con scroll -->
+                <div class="favoritos-box" style="margin-top:8px;">
+                    <ul id="favoritos-list" style="list-style:none; padding-left:0; margin:0;">
+                        {% for f in favoritos %}
+                            <li class="fav-item" data-codigo="{{ f.codigo_subpartida }}"
+                                style="padding:12px 12px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:flex-start;">
+                    
+                                <div style="flex:1; min-width:0;">
+                                    <button type="button" class="fav-open-btn"
+                                            data-codigo="{{ f.codigo_subpartida }}"
+                                            data-descripcion="{{ f.descripcion_subpartida }}"
+                                            data-ga="{{ f.ga_porcentaje if f.ga_porcentaje is defined else '' }}"
+                                            data-iehd="{{ f.porcentaje_iehd if f.porcentaje_iehd is defined else '' }}"
+                                            data-unidad="{{ f.unidad_medida if f.unidad_medida is defined else '' }}"
+                                            data-control="{{ f.medida_en_frontera if f.medida_en_frontera is defined else '' }}"
+                                            data-tipo_documento="{{ f.tipo_documento if f.tipo_documento is defined else '' }}"
+                                            data-entidad="{{ f.tipo_entidad_emite if f.tipo_entidad_emite is defined else '' }}"
+                                            data-disp_legal="{{ f.disp_legal if f.disp_legal is defined else '' }}"
+                                            data-documento="{{ f.documento if f.documento is defined else '' }}"
+                                            data-observaciones="{{ f.observaciones if f.observaciones is defined else '' }}"
+                                            style="background:none; border:none; padding:0; text-align:left; cursor:pointer; color:inherit;">
+                                        <strong style="display:block;">{{ f.codigo_subpartida }}</strong>
+                                        <span style="display:block; font-size:0.95rem; opacity:0.95;">{{ f.descripcion_subpartida }}</span>
+                                        <small style="display:block; opacity:0.65; margin-top:6px;">Guardado: {{ f.created_at }}</small>
+                                    </button>
+                                </div>
+
+                                <div style="flex:0 0 auto; margin-left:10px;">
+                                    <button type="button" class="fav-quick-remove btn-small" data-codigo="{{ f.codigo_subpartida }}"
+                                            style="padding:6px 10px; border-radius:8px; border:none; background:#c62828; color:white;">
+                                        Quitar
+                                    </button>
+                                </div>
+                            </li>
+                        {% else %}
+                            <li style="padding:10px 12px;">No tienes favoritos aún.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ================================
+                MODAL GRANDE PARA FAVORITOS
+            ================================ -->
+            <div id="fav-detalle-overlay" class="detalle-overlay oculto" style="
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.45);
+                backdrop-filter: blur(4px);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+            ">
+
+                <div class="detalle-modal" style="
+                    width: 90%;
+                    max-width: 1100px;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    background: white;
+                    border-radius: 18px;
+                    padding: 28px 36px;
+                    position: relative;
+                    animation: fadeIn 0.25s ease;
+                ">
+
+                    <!-- Cerrar -->
+                    <button id="fav-close" class="detalle-close-round" style="
+                        position:absolute;
+                        top:18px;
+                        right:22px;
+                        font-size: 28px;
+                        background:white;
+                        border:none;
+                        border-radius:50%;
+                        width:36px;
+                        height:36px;
+                        cursor:pointer;
+                        box-shadow:0 2px 5px rgba(0,0,0,0.2);
+                    ">×</button>
+
+                    <!-- Quitar favorito -->
+                    <button id="fav-quitar" class="detalle-fav-btn" style="
+                        position:absolute;
+                        top:18px;
+                        right:80px;
+                        background:#c62828;
+                        color:white;
+                        border:none;
+                        border-radius:8px;
+                        padding:8px 14px;
+                        cursor:pointer;
+                        font-weight:600;
+                    ">Quitar de favoritos</button>
+
+                    <h2 style="margin-top:10px; margin-bottom:22px; font-size:26px;">Detalle del arancel</h2>
+
+                    <!-- CUERPO DEL MODAL (igual que el modal del buscador) -->
+                    <div style="font-size:17px; line-height:1.55;">
+
+                    <p><strong>Código subpartida:</strong> <span id="fav-codigo"></span></p>
+                    <p><strong>Descripción:</strong> <span id="fav-descripcion"></span></p>
+
+                    <p><strong>GA %:</strong> <span id="fav-ga"></span></p>
+                    <p><strong>IEHD %:</strong> <span id="fav-iehd"></span></p>
+
+                    <p><strong>Unidad:</strong> <span id="fav-unidad"></span></p>
+                    <p><strong>Control frontera:</strong> <span id="fav-control"></span></p>
+
+                    <p><strong>Tipo documento:</strong> <span id="fav-tipodoc"></span></p>
+                    <p><strong>Entidad:</strong> <span id="fav-entidad"></span></p>
+
+                    <p><strong>Disposición legal:</strong> <span id="fav-disp"></span></p>
+                    <p><strong>Documento respaldo:</strong> <span id="fav-documento"></span></p>
+
+                    <p><strong>Observaciones:</strong> <span id="fav-observaciones"></span></p>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ANIMACIÓN -->
+        <style>
+        @keyframes fadeIn {
+            from { opacity:0; transform:scale(0.97); }
+            to   { opacity:1; transform:scale(1); }
+        }
+        </style>
+
+
+
+        <!-- Tarjeta de estadísticas de búsqueda (demostración) -->
+        <section class="desp-stats-card">
+            <h2 class="desp-section-title">Estadísticas de búsquedas</h2>
+            <p class="desp-section-subtitle">
+                Distribución porcentual de tu uso del buscador SISARM.
+            </p>
+
+            <!-- Contenedor del gauge -->
+            <div style="max-width: 600px; margin: 0 auto;">
+                <canvas id="busquedasGauge"></canvas>
+            </div>
+
+            <!-- Leyenda / explicación debajo -->
+            <div style="margin-top: 18px; text-align: center; font-size: 0.9rem;">
+                <span style="display:inline-block; margin:0 10px;">
+                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#1E88E5; margin-right:4px;"></span>
+                    <strong>Azul:</strong> % del arancel más buscado
+                </span>
+                <span style="display:inline-block; margin:0 10px;">
+                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#F4511E; margin-right:4px;"></span>
+                    <strong>Rojo:</strong> % de búsquedas por código
+                </span>
+                <span style="display:inline-block; margin:0 10px;">
+                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#FFB300; margin-right:4px;"></span>
+                    <strong>Amarillo:</strong> % de búsquedas de la última semana (respecto al mes)
+                </span>
+            </div>
+
+            <p class="desp-stats-note">
+                *Estos porcentajes se calculan automáticamente a partir de tu historial de búsquedas y del registro de uso del buscador.
+            </p>
+        </section>
+
+        <!-- Script del gauge -->
+        <script>
+            (function() {
+                // Tomamos los porcentajes desde los data-attributes del HTML
+                function getPct(id) {
+                    var el = document.getElementById(id);
+                    if (!el) return 0;
+                    var v = parseFloat(el.dataset.value);
+                    return isNaN(v) ? 0 : v;
+                }
+
+                var pctTop       = getPct('stat-pct-top');
+                var pctCodigo    = getPct('stat-pct-codigo');
+                var pctSemanaMes = getPct('stat-pct-semana');
+
+                var ctx = document.getElementById('busquedasGauge');
+                if (!ctx) return;
+
+                // Si TODO es 0, no tiene sentido dibujar el gráfico
+                if (pctTop === 0 && pctCodigo === 0 && pctSemanaMes === 0) {
+                    ctx.parentNode.innerHTML = "<p style='text-align:center; margin-top:20px;'>Aún no hay suficientes datos para mostrar estadísticas. Empieza a usar el buscador 😊</p>";
+                    return;
+                }
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            'Arancel más buscado',
+                            'Búsquedas por código',
+                            'Búsquedas última semana / mes'
+                        ],
+                        datasets: [{
+                            data: [pctTop, pctCodigo, pctSemanaMes],
+                            backgroundColor: [
+                                '#1E88E5', // Azul
+                                '#F4511E', // Rojo
+                                '#FFB300'  // Amarillo
+                            ],
+                            borderColor: '#FFFFFF',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        rotation: -Math.PI,        // empieza abajo
+                        circumference: Math.PI,    // media dona (semicírculo)
+                        cutout: '60%',             // agujero del centro
+                        plugins: {
+                            legend: {
+                                display: false      // leyenda la estamos haciendo manual abajo
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        var label = ctx.label || '';
+                                        var value = ctx.parsed || 0;
+                                        return label + ': ' + value.toFixed(1) + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    </section>
+</div>
+{% endblock %}

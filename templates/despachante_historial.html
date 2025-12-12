@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Historial - Despachante{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+    <!-- LATERAL IZQUIERDO -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}"
+                 alt="SISARM"
+                 class="sidebar-logo-img">
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <a href="{{ url_for('despachante_inicio') }}"
+                class="sidebar-link {% if active_tab == 'inicio' %}active{% endif %}">
+                Inicio
+            </a>
+            <a href="{{ url_for('despachante_buscar') }}"
+                class="sidebar-link {% if active_tab == 'buscador' %}active{% endif %}">
+                Buscador
+            </a>
+            <a href="{{ url_for('despachante_historial') }}"
+                class="sidebar-link {% if active_tab == 'historial' %}active{% endif %}">
+                Historial
+            </a>
+            <a href="{{ url_for('despachante_clasificacion') }}"
+                class="sidebar-link {% if active_tab == 'clasificacion' %}active{% endif %}">
+                Clasificación
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="admin-main historial-main">
+
+        <!-- TOTAL DE BÚSQUEDAS -->
+        <div class="hist-summary-wrapper">
+            <div class="hist-total-top">
+                <span>
+                    Total de búsquedas realizadas:
+                    <strong>{{ total_busquedas }}</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- BOTONES SUPERIORES (alineados perfectamente a la izquierda) -->
+        <div class="hist-top-actions" 
+            style="display:flex; align-items:flex-start; gap:16px; margin-bottom:20px;">
+
+            <!-- Dropdown estilo botón (texto negro) -->
+            <form method="get" style="margin:0;">
+                <select name="rango"
+                        onchange="this.form.submit()"
+                        style="
+                            padding:12px 22px;
+                            border-radius:20px;
+                            border:none;
+                            background:linear-gradient(90deg, #ffb067, #ff8c42);
+                            color:black;
+                            font-weight:600;
+                            font-size:0.95rem;
+                            cursor:pointer;
+                            min-width:190px;
+                            appearance:none;
+                            box-shadow:0px 2px 8px rgba(0,0,0,0.25);
+                            text-align:center;
+                        ">
+                    <option style="color:black;" value="todos" {% if rango == 'todos' %}selected{% endif %}>Todas las fechas</option>
+                    <option style="color:black;" value="dia" {% if rango == 'dia' %}selected{% endif %}>Último día</option>
+                    <option style="color:black;" value="semana" {% if rango == 'semana' %}selected{% endif %}>Última semana</option>
+                    <option style="color:black;" value="mes" {% if rango == 'mes' %}selected{% endif %}>Último mes</option>
+                </select>
+            </form>
+
+            <!-- Botón EXPORTAR con altura igual al dropdown -->
+            <form method="get" action="{{ url_for('despachante_historial_exportar') }}" style="margin:0;">
+                <input type="hidden" name="rango" value="{{ rango }}">
+                <button type="submit"
+                        style="
+                            padding:12px 26px;
+                            border-radius:20px;
+                            border:none;
+                            background:#7a4bff;
+                            color:white;
+                            font-weight:600;
+                            font-size:0.95rem;
+                            cursor:pointer;
+                            box-shadow:0px 2px 8px rgba(0,0,0,0.25);
+                        ">
+                    Exportar
+                </button>
+            </form>
+
+        </div>
+
+
+
+
+        <!-- LISTA DEL HISTORIAL -->
+        <div class="hist-card">
+            <h2>Últimas búsquedas realizadas</h2>
+            <p class="hist-subtitle">
+                Aquí se mostrarán las búsquedas más recientes que realizaste.
+            </p>
+
+            <ul class="hist-search-list">
+                {% for item in ultimas_busquedas %}
+                    <li>
+                        <strong>{{ item.codigo_subpartida }}</strong>
+                        — {{ item.descripcion }}
+                        <br>
+                        <span style="font-size: 0.85rem; opacity: 0.7;">
+                            Fecha y hora: {{ item.fecha }}
+                        </span>
+                    </li>
+                {% else %}
+                    <li>No hay búsquedas registradas todavía.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
